@@ -1,4 +1,5 @@
-"use client";
+﻿"use client";
+import Link from "next/link";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -51,7 +52,7 @@ const stats = [
   },
   {
     title: "Security Score",
-    value: "—",
+    value: "â€”",
     change: "Pending",
     icon: ShieldCheck,
     color: "text-emerald-400",
@@ -71,11 +72,11 @@ const stats = [
 };
  
 const navigation = [
-  { label: "Overview", icon: LayoutDashboard },
+  { label: "Overview", icon: LayoutDashboard, href: "/" },
   { label: "Security Events", icon: Activity, href: "/events" },
-  { label: "Threat Detection", icon: AlertTriangle },
+  { label: "Threat Detection", icon: AlertTriangle, href: "/threat-detection" },
   { label: "Incident Reports", icon: FileText, href: "/reports" },
-  { label: "Settings", icon: Settings },
+  { label: "Settings", icon: Settings, href: "/settings" },
 ];
 
 export default function DashboardClient() {
@@ -94,9 +95,8 @@ const [totalEvents, setTotalEvents] = useState(0);
 const [threatsDetected, setThreatsDetected] = useState(0);
 const [activeIncidents, setActiveIncidents] = useState(0);
 const [securityScore, setSecurityScore] = useState<number | null>(null);
-const [activityBars, setActivityBars] = useState<number[]>(
-  Array(24).fill(0)
-);
+const [activityBars, setActivityBars] = useState<number[]>(Array(7).fill(0));
+const [activityLabels, setActivityLabels] = useState<string[]>([]);
 
  useEffect(() => {
   let active = true;
@@ -113,130 +113,127 @@ const [activityBars, setActivityBars] = useState<number[]>(
       }
 
       setUserEmail(data.user.email ?? "");
-      // Fetch total security events
-const { count: eventCount, error: eventError } = await supabase
-  .from("security_events")
-  .select("*", { count: "exact", head: true });
 
-if (eventError) {
-  console.error("Event count error:", eventError.message);
-} else {
-  setTotalEvents(eventCount ?? 0);
-}
+      const { count: eventCount, error: eventError } = await supabase
+        .from("security_events")
+        .select("*", { count: "exact", head: true });
 
-// Fetch detected threats
-const { count: threatCount, error: threatError } = await supabase
-  .from("security_events")
-  .select("*", { count: "exact", head: true })
-  .in("severity", ["Critical", "High"]);
+      if (eventError) {
+        console.error("Event count error:", eventError.message);
+      } else {
+        setTotalEvents(eventCount ?? 0);
+      }
 
-if (threatError) {
-  console.error("Threat count error:", threatError.message);
-} else {
-  setThreatsDetected(threatCount ?? 0);
-  // Fetch active incidents
-const { count: activeCount, error: activeError } = await supabase
-  .from("alerts")
-  .select("*", { count: "exact", head: true })
-  .eq("status", "Open");
+      const { count: threatCount, error: threatError } = await supabase
+        .from("security_events")
+        .select("*", { count: "exact", head: true })
+        .in("severity", ["Critical", "High"]);
 
-if (activeError) {
-  console.error("Active incidents error:", activeError.message);
-} else {
-  setActiveIncidents(activeCount ?? 0);
-  // Calculate security score
-const { data: events, error: scoreError } = await supabase
-  .from("security_events")
-  .select("severity");
+      if (threatError) {
+        console.error("Threat count error:", threatError.message);
+      } else {
+        setThreatsDetected(threatCount ?? 0);
+      }
 
-if (scoreError) {
-  console.error("Security score error:", scoreError.message);
-} else {
-  const total = events?.length ?? 0;
+      const { count: activeCount, error: activeError } = await supabase
+        .from("alerts")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "Open");
 
-  const critical = events?.filter(
-    (event) => event.severity === "Critical"
-  ).length ?? 0;
+      if (activeError) {
+        console.error("Active incidents error:", activeError.message);
+      } else {
+        setActiveIncidents(activeCount ?? 0);
+      }
 
-  const high = events?.filter(
-    (event) => event.severity === "High"
-  ).length ?? 0;
+      const { data: events, error: scoreError } = await supabase
+        .from("security_events")
+        .select("severity");
 
-  const medium = events?.filter(
-    (event) => event.severity === "Medium"
-  ).length ?? 0;
+      if (scoreError) {
+        console.error("Security score error:", scoreError.message);
+      } else {
+        const total = events?.length ?? 0;
+        const critical = events?.filter(event => event.severity === "Critical").length ?? 0;
+        const high = events?.filter(event => event.severity === "High").length ?? 0;
+        const medium = events?.filter(event => event.severity === "Medium").length ?? 0;
 
-  const score = total === 0
-    ? 100
-    : Math.max(
-        0,
-        Math.round(100 - ((critical * 30 + high * 15 + medium * 5) / total))
-      );
+        const score = total === 0
+          ? 100
+          : Math.max(0, Math.round(100 - ((critical * 30 + high * 15 + medium * 5) / total)));
 
-  setSecurityScore(score);
-  // Fetch security events for the last 24 hours
-const yesterday = new Date();
-yesterday.setHours(yesterday.getHours() - 24);
+        setSecurityScore(score);
+      }
 
-const { data: recentEvents, error: chartError } = await supabase
-  .from("security_events")
-  .select("created_at")
-  .gte("created_at", yesterday.toISOString());
+      const startDate = new Date();
+      startDate.setHours(0, 0, 0, 0);
+      startDate.setDate(startDate.getDate() - 6);
 
-if (chartError) {
-  console.error("Chart data error:", chartError.message);
-} else {
-  const hourlyCounts = Array(24).fill(0);
+      const { data: recentEvents, error: chartError } = await supabase
+        .from("security_events")
+        .select("created_at")
+        .gte("created_at", startDate.toISOString())
+        .order("created_at", { ascending: true });
 
-  (recentEvents ?? []).forEach((event) => {
-    const hoursAgo = Math.floor(
-      (new Date().getTime() - new Date(event.created_at).getTime()) / 3600000
-    );
+      if (chartError) {
+        console.error("Chart data error:", chartError.message);
+      } else {
+        const dates = Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(startDate);
+          date.setDate(startDate.getDate() + index);
+          return date;
+        });
 
-    if (hoursAgo >= 0 && hoursAgo < 24) {
-      hourlyCounts[23 - hoursAgo]++;
-    }
-  });
+        const dateKey = (date: Date) =>
+          `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 
-  setActivityBars(hourlyCounts);
-}
-}
-}
-}
+        const dailyCounts = Array(7).fill(0);
 
-      // Fetch alerts from Supabase
-      
-const { data: alertRows, error: alertsError } = await supabase
-  .from("alerts")
-  .select("id, title, source, severity, status, description, risk_score, created_at")
-  .order("created_at", { ascending: false })
-  .limit(50);
+        (recentEvents ?? []).forEach(event => {
+          const index = dates.findIndex(
+            date => dateKey(date) === dateKey(new Date(event.created_at))
+          );
 
-if (!active) return;
+          if (index !== -1) dailyCounts[index]++;
+        });
 
-if (alertsError) {
-  console.error("Failed to load alerts:", alertsError.message);
-} else {
-  setAlerts(
-    (alertRows ?? []).map((alert) => ({
-      id: alert.id,
-      title: alert.title,
-      source: alert.source ?? "Unknown",
-      severity: alert.severity,
-      time: new Date(alert.created_at).toLocaleString(),
-      status: alert.status,
-      description: alert.description ?? "No description available.",
-      riskScore: alert.risk_score ?? 0,
-    }))
-  );
-}
+        setActivityBars(dailyCounts);
+        setActivityLabels(
+          dates.map(date =>
+            date.toLocaleDateString("en-US", { weekday: "short" })
+          )
+        );
+      }
+
+      const { data: alertRows, error: alertsError } = await supabase
+        .from("alerts")
+        .select("id, title, source, severity, status, description, risk_score, created_at")
+        .order("created_at", { ascending: false })
+        .limit(50);
+
+      if (!active) return;
+
+      if (alertsError) {
+        console.error("Failed to load alerts:", alertsError.message);
+      } else {
+        setAlerts(
+          (alertRows ?? []).map(alert => ({
+            id: alert.id,
+            title: alert.title,
+            source: alert.source ?? "Unknown",
+            severity: alert.severity,
+            time: new Date(alert.created_at).toLocaleString(),
+            status: alert.status,
+            description: alert.description ?? "No description available.",
+            riskScore: alert.risk_score ?? 0,
+          }))
+        );
+      }
+
       setIsLoadingAlerts(false);
     } catch (error) {
       console.error("Dashboard loading error:", error);
-      if (active) {
-        setIsLoadingAlerts(false);
-        router.replace("/login");
-      }
+      if (active) setIsLoadingAlerts(false);
     }
   }
 
@@ -246,7 +243,6 @@ if (alertsError) {
     active = false;
   };
 }, [router, supabase]);
-
   async function handleLogout() {
     setIsLoggingOut(true);
 
@@ -308,25 +304,24 @@ if (alertsError) {
             </p>
             <nav className="space-y-2">
               {navigation.map((item, index) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.label}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
-                      index === 0
-                        ? "border border-cyan-400/20 bg-cyan-400/10 font-semibold text-cyan-300"
-                        : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {item.label}
-                    {index === 0 && (
-                      <span className="ml-auto h-2 w-2 rounded-full bg-cyan-400" />
-                    )}
-                  </button>
-                );
-              })}
+  const Icon = item.icon;
+
+  return (
+    <Link
+      key={item.label}
+      href={item.href || "/"}
+      onClick={() => setMobileMenuOpen(false)}
+      className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
+        index === 0
+          ? "border border-cyan-400/20 bg-cyan-400/10 font-semibold text-cyan-300"
+          : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
+      }`}
+    >
+      <Icon className="h-4 w-4" />
+      {item.label}
+    </Link>
+  );
+})}
             </nav>
           </div>
 
@@ -488,11 +483,11 @@ if (alertsError) {
                   <div>
                     <h3 className="font-semibold text-white">Threat Activity</h3>
                     <p className="mt-1 text-xs text-slate-500">
-                      Illustrative security event activity
+                      Actual security events recorded over the last 7 days
                     </p>
                   </div>
                   <span className="rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-slate-400">
-                    Last 24 hours
+                    Last 7 days
                   </span>
                 </div>
                 <div className="mt-8 flex h-48 items-end gap-2 sm:gap-3">
@@ -685,3 +680,8 @@ if (alertsError) {
     </main>
   );
 }  
+
+
+
+
+
