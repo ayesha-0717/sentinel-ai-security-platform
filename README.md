@@ -83,7 +83,28 @@ Future Enhancements
 - Advanced anomaly detection
 - Expanded audit logging
 - Advanced incident response automation
+## System Architecture
 
+```mermaid
+flowchart TD
+    A[User] --> B[SentinelAI Web Dashboard]
+    B --> C[Next.js Application]
+    C --> D[Supabase Authentication]
+    C --> E[Security Events API]
+    E --> F[Zod Validation]
+    F --> G[Risk Scoring Engine]
+    G --> H[(Supabase PostgreSQL)]
+    G -->|Risk score >= 70| I[Create Security Alert]
+    I --> H
+    C --> J[Incident Analysis API]
+    J --> K[Rule-Based Analysis Engine]
+    K --> L[Incident Explanation and Recommendations]
+    H --> M[Dashboard and Reports]
+    H --> N[Incident Management]
+    D --> O[Row Level Security]
+    O --> H
+    C --> P[Vercel Deployment]
+```
 Author
 
 Developed as a full-stack cybersecurity portfolio project.
