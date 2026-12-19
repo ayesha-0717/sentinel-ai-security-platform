@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+SentinelAI – Cybersecurity Monitoring Platform
 
-## Getting Started
+A full-stack cybersecurity monitoring platform for security event ingestion, threat detection, risk scoring, and incident management.
 
-First, run the development server:
+Live Demo
 
-```bash
+https://sentinel-ai-security-platform-ten.vercel.app
+
+GitHub Repository
+
+https://github.com/ayesha-0717/sentinel-ai-security-platform
+
+Features
+
+- Secure user authentication and registration
+- Security monitoring dashboard
+- Security event explorer
+- Threat detection
+- Automated risk scoring
+- High-risk incident creation
+- Rule-based incident analysis
+- Incident reports and CSV export
+- Seven-day threat activity monitoring
+- Supabase Row Level Security
+
+Technology Stack
+
+- Next.js 16
+- React and TypeScript
+- Tailwind CSS
+- Supabase PostgreSQL and Authentication
+- Zod
+- Recharts
+- Lucide React
+- Vercel
+- Git and GitHub
+
+Getting Started
+
+Clone the repository
+
+git clone https://github.com/ayesha-0717/sentinel-ai-security-platform.git
+cd sentinel-ai-security-platform
+
+Install dependencies
+
+npm install
+
+Configure environment variables
+
+Create ".env.local" in the project root:
+
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+
+Never commit private credentials or ".env.local".
+
+Run locally
+
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+npm run build
 
-## Learn More
+Security
 
-To learn more about Next.js, take a look at the following resources:
+- Authenticated API routes
+- User-specific database access
+- Supabase Row Level Security
+- Zod request validation
+- Risk-based incident prioritization
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Incident Analysis
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The current incident analysis uses a deterministic, rule-based engine to provide explanations, risk assessments, and investigation recommendations. Analysts should verify findings before taking action.
 
-## Deploy on Vercel
+Future Enhancements
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Threat intelligence integration
+- Advanced anomaly detection
+- Expanded audit logging
+- Advanced incident response automation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Author
+
+Developed as a full-stack cybersecurity portfolio project.
+
+SentinelAI — Monitor. Detect. Respond.
